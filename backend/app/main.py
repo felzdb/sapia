@@ -1,3 +1,4 @@
+import os
 import secrets
 import smtplib
 from contextlib import asynccontextmanager
@@ -42,11 +43,14 @@ from .schemas import (
 )
 
 
-DEMO_EMAIL = "admin@sapia.com"
-DEMO_PASSWORD = "Sapia@123"
+DEMO_EMAIL = os.getenv("DEMO_EMAIL", "admin@sapia.com")
+DEMO_PASSWORD = os.getenv("DEMO_PASSWORD")
 
 
 def seed_demo_user() -> None:
+    if not DEMO_PASSWORD:
+        return
+
     with SessionLocal() as db:
         existing = db.scalar(select(User).where(User.email == DEMO_EMAIL))
 
@@ -116,6 +120,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        FRONTEND_URL,
     ],
     allow_credentials=True,
     allow_methods=["*"],
